@@ -1,0 +1,50 @@
+# Local services for development. Start with:  invoke up   (or: docker compose up -d)
+services:
+  postgres:
+    image: postgres:16
+    container_name: momo_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-momo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-momo_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-momo}
+    ports:
+      # 5433 on the host avoids clashing with any local PostgreSQL on 5432
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs once, on first start with an empty volume
+      - ./sql/ddl:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-momo} -d ${POSTGRES_DB:-momo}"]
+      interval: 5s
+      retries: 10
+
+  redpanda:
+    # Kafka-compatible broker in a single container (Phase 4)
+    image: docker.redpanda.com/redpandadata/redpanda:latest
+    container_name: momo_redpanda
+    command:
+      - redpanda start
+      - --mode dev-container
+      - --smp 1
+      - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr internal://redpanda:9092,external://localhost:19092
+    ports:
+      - "19092:19092"
+
+  mlflow:
+    # Experiment tracking and model registry (Phase 3)
+    image: ghcr.io/mlflow/mlflow:latest
+    container_name: momo_mlflow
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --default-artifact-root /mlflow/artifacts
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflowdata:/mlflow
+
+volumes:
+  pgdata:
+  mlflowdata:

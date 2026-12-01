@@ -1,0 +1,13 @@
+# Copy to ~/.dbt/profiles.yml (Windows: %USERPROFILE%\.dbt\profiles.yml)
+momo_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      port: 5433
+      user: momo
+      password: "{{ env_var('POSTGRES_PASSWORD', 'momo_dev_password') }}"
+      dbname: momo
+      schema: analytics
+      threads: 4

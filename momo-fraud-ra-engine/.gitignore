@@ -1,0 +1,28 @@
+# Data and secrets
+data/*/*
+!data/*/.gitkeep
+.env
+*.db
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# MLflow and dbt
+mlruns/
+mlartifacts/
+dbt/momo_dbt/target/
+dbt/momo_dbt/logs/
+dbt/momo_dbt/dbt_packages/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

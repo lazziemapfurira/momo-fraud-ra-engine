@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: paysim
+        description: PaySim synthetic mobile-money transactions, loaded by momo_fraud.ingest.load_paysim
+        columns:
+          - name: txn_id
+            tests: [unique, not_null]
+          - name: type
+            tests:
+              - accepted_values:
+                  values: [CASH_IN, CASH_OUT, DEBIT, PAYMENT, TRANSFER]
+          - name: is_fraud
+            tests:
+              - accepted_values:
+                  values: [0, 1]
+
+models:
+  - name: stg_transactions
+    description: One row per PaySim transaction, typed and renamed. No business logic.
+    columns:
+      - name: txn_id
+        tests: [unique, not_null]
+      - name: amount
+        tests: [not_null]
