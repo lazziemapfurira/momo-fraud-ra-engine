@@ -345,7 +345,6 @@ def legit_sim_swaps(cfg, rng, n, changers, change_ts, is_mule):
 
 def fraud_events(cfg, rng, subs, agents, is_mule, colluding, ring_of, fx_by_day):
     """Inject account takeover (SIM swap) and social-engineering fraud, plus mule cash-outs."""
-    n = len(subs)
     acct = subs["account_id"].to_numpy()
     mules = np.flatnonzero(is_mule)
     honest = np.flatnonzero(~is_mule)
@@ -461,7 +460,6 @@ def fraud_events(cfg, rng, subs, agents, is_mule, colluding, ring_of, fx_by_day)
     ]
     ev = pd.DataFrame(events, columns=cols)
     ev = ev[ev["ts"] < START + pd.Timedelta(days=cfg.days)]
-    _ = n
     return ev, swaps
 
 
@@ -505,7 +503,6 @@ def run_ledger(events: pd.DataFrame, subs: pd.DataFrame, tariff: Tariff, rng, de
 
     events = events.sort_values("ts", kind="stable").reset_index(drop=True)
     out = []
-    ts_a = events["ts"].to_numpy()
     for r in events.itertuples(index=False):
         i, cur, t = r.src_idx, r.currency, r.ts
         b = bal[cur]
@@ -563,7 +560,6 @@ def run_ledger(events: pd.DataFrame, subs: pd.DataFrame, tariff: Tariff, rng, de
                 r.scenario,
             )
         )
-    _ = ts_a
     cols = [
         "event_ts",
         "account_id",
