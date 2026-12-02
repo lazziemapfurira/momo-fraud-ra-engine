@@ -1,15 +1,25 @@
--- Phase 1 starting point. Extend with the Zimbabwe synthetic layer in int_transactions_enriched.
+-- Staging: rename and type only. No joins, no business logic.
 select
     txn_id,
-    step                                   as event_hour,
-    type                                   as txn_type,
+    event_ts,
+    event_ts::date                     as event_date,
+    step                               as event_hour_index,
+    account_id,
+    txn_type,
+    counterparty_id,
+    case
+        when counterparty_id like 'C%' then 'account'
+        when counterparty_id like 'M%' then 'merchant'
+        when counterparty_id like 'A%' then 'agent'
+        else 'bank'
+    end                                as counterparty_type,
+    currency,
     amount,
-    name_orig                              as sender_account,
-    name_dest                              as receiver_account,
-    old_balance_orig,
-    new_balance_orig,
+    fee_charged,
+    channel,
+    device_id,
+    old_balance,
+    new_balance,
     old_balance_dest,
-    new_balance_dest,
-    is_fraud::boolean                      as is_fraud,
-    is_flagged_fraud::boolean              as is_flagged_by_simulator_rule
-from {{ source('raw', 'paysim') }}
+    new_balance_dest
+from {{ source('raw', 'transactions') }}

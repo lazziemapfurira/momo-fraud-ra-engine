@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: fct_transactions
+    description: One row per transaction, USD-normalised, with expected fee and fraud label.
+    columns:
+      - name: txn_id
+        data_tests: [unique, not_null]
+      - name: amount_usd
+        data_tests: [not_null]
+      - name: fee_charged
+        data_tests:
+          - dbt_utils_free_non_negative
+  - name: dim_subscriber
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+  - name: dim_agent
+    columns:
+      - name: agent_id
+        data_tests: [unique, not_null]
+  - name: mart_daily_kpis
+    description: Daily KPIs by type and currency for the executive dashboard.

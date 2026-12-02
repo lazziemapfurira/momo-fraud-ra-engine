@@ -26,3 +26,4 @@ dbt/momo_dbt/dbt_packages/
 Thumbs.db
 .vscode/
 .idea/
+dbt/momo_dbt/.user.yml

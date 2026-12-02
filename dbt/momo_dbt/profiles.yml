@@ -1,0 +1,14 @@
+# dbt connection settings. Values come from environment variables, with local-dev defaults.
+# Run dbt from this folder with:  dbt build --profiles-dir .
+momo_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST', 'localhost') }}"
+      port: "{{ env_var('POSTGRES_PORT', '5433') | int }}"
+      user: "{{ env_var('POSTGRES_USER', 'momo') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD', 'momo_dev_password') }}"
+      dbname: "{{ env_var('POSTGRES_DB', 'momo') }}"
+      schema: analytics
+      threads: 4

@@ -2,27 +2,60 @@ version: 2
 
 sources:
   - name: raw
+    description: Extracts from the payment switch, core-banking ledger, CRM and billing tariff.
     schema: raw
     tables:
-      - name: paysim
-        description: PaySim synthetic mobile-money transactions, loaded by momo_fraud.ingest.load_paysim
+      - name: transactions
+        description: Payment switch log. One row per successful customer transaction. No fraud label.
         columns:
           - name: txn_id
-            tests: [unique, not_null]
-          - name: type
-            tests:
+            data_tests: [unique, not_null]
+          - name: txn_type
+            data_tests:
               - accepted_values:
-                  values: [CASH_IN, CASH_OUT, DEBIT, PAYMENT, TRANSFER]
-          - name: is_fraud
-            tests:
+                  arguments:
+                    values: [PAYMENT, TRANSFER, CASH_OUT, CASH_IN, DEBIT]
+          - name: currency
+            data_tests:
               - accepted_values:
-                  values: [0, 1]
-
-models:
-  - name: stg_transactions
-    description: One row per PaySim transaction, typed and renamed. No business logic.
-    columns:
-      - name: txn_id
-        tests: [unique, not_null]
-      - name: amount
-        tests: [not_null]
+                  arguments:
+                    values: [USD, ZiG]
+          - name: channel
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: [USSD, APP, AGENT]
+          - name: account_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('raw', 'subscribers')
+                    field: account_id
+      - name: subscribers
+        columns:
+          - name: account_id
+            data_tests: [unique, not_null]
+          - name: msisdn
+            data_tests: [unique, not_null]
+      - name: agents
+        columns:
+          - name: agent_id
+            data_tests: [unique, not_null]
+      - name: merchants
+        columns:
+          - name: merchant_id
+            data_tests: [unique, not_null]
+      - name: sim_swaps
+      - name: ledger_postings
+        description: Core-banking postings. Should contain exactly one posting per transaction.
+      - name: tariff
+      - name: fx_rates
+        columns:
+          - name: rate_date
+            data_tests: [unique, not_null]
+      - name: fraud_labels
+        description: Confirmed fraud cases, reported after investigation.
+        columns:
+          - name: txn_id
+            data_tests: [unique, not_null]
