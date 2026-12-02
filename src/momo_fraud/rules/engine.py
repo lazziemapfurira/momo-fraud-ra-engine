@@ -42,8 +42,23 @@ def evaluate(features: pd.DataFrame, rules: list[Rule] | None = None) -> pd.Data
     return hits
 
 
+class CompiledRules:
+    """Rules compiled once into Python bytecode, for scoring one transaction in microseconds.
+
+    The rule expressions use plain Python syntax (and, or, ==, <), so the same text works in
+    pandas.eval (offline, whole table) and here (online, one dict). Only feature names are
+    visible to the expressions: no builtins, so a rule file cannot run arbitrary code.
+    """
+
+    def __init__(self, rules: list[Rule] | None = None):
+        self.rules = rules or load_rules()
+        self._code = [compile(r.when, f"<rule {r.name}>", "eval") for r in self.rules]
+
+    def fired(self, features: dict[str, float]) -> list[Rule]:
+        env = {"__builtins__": {}}
+        return [r for r, c in zip(self.rules, self._code, strict=True) if eval(c, env, features)]
+
+
 def evaluate_one(features: dict[str, float], rules: list[Rule] | None = None) -> list[Rule]:
-    """Rules that fire for a single transaction (used by the API)."""
-    rules = rules or load_rules()
-    row = pd.DataFrame([features])
-    return [r for r in rules if bool(row.eval(r.when).iat[0])]
+    """Rules that fire for a single transaction (simple version; the API uses CompiledRules)."""
+    return CompiledRules(rules).fired(features)
