@@ -1,0 +1,100 @@
+{
+  "test_rows": 178796,
+  "test_fraud": 275,
+  "by_budget": [
+    {
+      "budget": 0.0025,
+      "alerts": 447,
+      "precision": 0.37360178970917224,
+      "recall": 0.6072727272727273,
+      "fraud_value_caught_usd": 16518.709259408894,
+      "value_recall": 0.6575925774223897,
+      "false_positives_per_1000": 1.5660305599677846,
+      "max_possible_precision": 0.6152125279642058,
+      "pr_auc": 0.41047555422886456,
+      "roc_auc": 0.8085459159121081
+    },
+    {
+      "budget": 0.005,
+      "alerts": 894,
+      "precision": 0.19239373601789708,
+      "recall": 0.6254545454545455,
+      "fraud_value_caught_usd": 17234.664740862907,
+      "value_recall": 0.6860940179995866,
+      "false_positives_per_1000": 4.038121658202645,
+      "max_possible_precision": 0.3076062639821029,
+      "pr_auc": 0.41047555422886456,
+      "roc_auc": 0.8085459159121081
+    },
+    {
+      "budget": 0.01,
+      "alerts": 1788,
+      "precision": 0.09675615212527965,
+      "recall": 0.6290909090909091,
+      "fraud_value_caught_usd": 17294.454740862908,
+      "value_recall": 0.6884741955053859,
+      "false_positives_per_1000": 9.032640551242757,
+      "max_possible_precision": 0.15380313199105144,
+      "pr_auc": 0.41047555422886456,
+      "roc_auc": 0.8085459159121081
+    }
+  ],
+  "per_rule": [
+    {
+      "rule": "sim_swap_then_money_out",
+      "weight": 0.9,
+      "hits": 98,
+      "precision": 0.5816326530612245,
+      "recall": 0.20727272727272728
+    },
+    {
+      "rule": "new_device_drains_balance",
+      "weight": 0.8,
+      "hits": 42,
+      "precision": 0.7380952380952381,
+      "recall": 0.11272727272727273
+    },
+    {
+      "rule": "shared_device",
+      "weight": 0.75,
+      "hits": 63,
+      "precision": 1.0,
+      "recall": 0.2290909090909091
+    },
+    {
+      "rule": "quick_cash_out_new_account",
+      "weight": 0.7,
+      "hits": 92,
+      "precision": 0.9456521739130435,
+      "recall": 0.31636363636363635
+    },
+    {
+      "rule": "large_round_transfer_to_stranger",
+      "weight": 0.6,
+      "hits": 77,
+      "precision": 0.11688311688311688,
+      "recall": 0.03272727272727273
+    },
+    {
+      "rule": "receiver_collecting_from_strangers",
+      "weight": 0.55,
+      "hits": 169,
+      "precision": 0.005917159763313609,
+      "recall": 0.0036363636363636364
+    },
+    {
+      "rule": "night_high_value",
+      "weight": 0.5,
+      "hits": 82,
+      "precision": 0.17073170731707318,
+      "recall": 0.05090909090909091
+    },
+    {
+      "rule": "velocity_burst",
+      "weight": 0.4,
+      "hits": 6,
+      "precision": 0.0,
+      "recall": 0.0
+    }
+  ]
+}
