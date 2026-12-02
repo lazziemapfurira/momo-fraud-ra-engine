@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     kafka_bootstrap: str = "localhost:19092"
     kafka_topic_transactions: str = "transactions"
 
-    mlflow_tracking_uri: str = "http://localhost:5000"
+    mlflow_tracking_uri: str = "sqlite:///mlflow.db"  # or http://localhost:5000 with Docker
 
     paysim_csv: str = "data/raw/paysim.csv"
     sample_frac: float = 0.1

@@ -104,3 +104,14 @@ def test_alert_budget_metric():
     m = at_budget(score, y, np.array([10.0, 5.0, 20.0, 1.0]), budget=0.5)
     assert m["alerts"] == 2 and m["precision"] == 0.5 and m["recall"] == 0.5
     assert m["fraud_value_caught_usd"] == 10.0
+
+
+def test_reason_codes_readable_and_positive_only():
+    import numpy as np
+
+    from momo_fraud.models.explain import reason_codes
+
+    names = ["hours_since_sim_swap", "is_new_device", "amount_usd", "log_amount_usd"]
+    codes = reason_codes(np.array([0.5, -0.2, 0.3, 0.29]), names)
+    assert [c["feature"] for c in codes] == ["hours_since_sim_swap", "amount_usd"]
+    assert codes[0]["reason"] == "SIM card was swapped recently"  # duplicate text is skipped
