@@ -5,6 +5,7 @@ profile: momo_dbt
 
 model-paths: ["models"]
 test-paths: ["tests"]
+macro-paths: ["macros"]
 
 models:
   momo_dbt:
@@ -12,7 +13,7 @@ models:
       +materialized: view
       +schema: staging
     intermediate:
-      +materialized: view
+      +materialized: table
       +schema: intermediate
     marts:
       +materialized: table
