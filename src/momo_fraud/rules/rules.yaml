@@ -1,0 +1,45 @@
+# Fraud rules: the baseline that the ML model must beat.
+# Each rule is a pandas expression over the feature columns (see features/engine.py).
+# weight = how risky a hit is (0-1). A transaction's rule score is its highest weight.
+# Written the way a fraud team would write them: from known scam patterns, not from the data.
+
+rules:
+  - name: sim_swap_then_money_out
+    description: Money leaves an account within 24 hours of a SIM swap
+    when: "(is_transfer == 1 or is_cash_out == 1) and hours_since_sim_swap < 24 and amount_usd >= 10"
+    weight: 0.90
+
+  - name: new_device_drains_balance
+    description: A handset never seen on this account moves more than half the balance
+    when: "is_new_device == 1 and src_txn_count_24h >= 0 and amount_to_balance > 0.5 and amount_usd >= 20 and is_transfer == 1"
+    weight: 0.80
+
+  - name: shared_device
+    description: Handset already used by 3 or more different accounts
+    when: "device_n_accounts >= 3 and (is_transfer == 1 or is_cash_out == 1)"
+    weight: 0.75
+
+  - name: quick_cash_out_new_account
+    description: A young account cashes out money it received in the last 6 hours
+    when: "is_cash_out == 1 and src_tenure_days < 90 and outflow_to_inflow_6h > 0.7"
+    weight: 0.70
+
+  - name: large_round_transfer_to_stranger
+    description: Round amount of US$50 or more sent to someone the customer never paid before
+    when: "is_transfer == 1 and dst_is_new_for_src == 1 and is_round_amount == 1 and amount_usd >= 50"
+    weight: 0.60
+
+  - name: receiver_collecting_from_strangers
+    description: Receiver has had money from 3 or more different senders in 24 hours
+    when: "is_transfer == 1 and dst_distinct_senders_24h >= 3"
+    weight: 0.55
+
+  - name: night_high_value
+    description: Large transfer or cash-out between midnight and 5am
+    when: "is_night == 1 and amount_usd >= 100 and (is_transfer == 1 or is_cash_out == 1)"
+    weight: 0.50
+
+  - name: velocity_burst
+    description: Four or more transactions in the past hour
+    when: "src_txn_count_1h >= 4"
+    weight: 0.40
