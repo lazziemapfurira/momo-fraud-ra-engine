@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: fraud
+    description: Written by the scoring service (decisions) and the investigator app (labels).
+    schema: fraud
+    tables:
+      - name: decisions
+        columns:
+          - name: txn_id
+            data_tests: [unique, not_null]
+          - name: decision
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: [allow, review, block]
+      - name: labels
