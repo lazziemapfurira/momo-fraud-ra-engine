@@ -1,87 +1,99 @@
 # MoMo Fraud & Revenue Assurance Engine
 
-Real-time mobile-money fraud detection and revenue assurance, designed for a Zimbabwean bank or
-mobile-money operator. It scores every transaction, sends the riskiest to an investigator queue
-with reasons, and reconciles fees and balances to find revenue leakage.
+Real-time mobile-money fraud detection and revenue assurance, designed around a Zimbabwean
+bank or mobile-money operator: USD and ZiG wallets, agents, USSD, SIM swaps and a fee tariff.
+It scores every transaction in milliseconds, sends the riskiest to an investigator queue with
+plain-English reasons, and reconciles fees and ledger postings to find revenue leakage.
 
-> **Status:** Phase 0 (setup). Results will appear here as each phase closes.
-> **Data:** synthetic only (PaySim plus a generated Zimbabwe layer). Results demonstrate the
-> method, not real-world accuracy.
+> **Data:** one month of **synthetic** data (653,211 transactions) from a seeded simulator
+> with planted fraud and billing faults (ADR 0002). Results show the method works on those
+> patterns; they are not a claim about any real operator.
 
-## Results (to be filled in)
+## Results (test week 25-31 Oct, alert budget 0.25% = 447 alerts)
 
-| Metric (0.5% alert budget) | Rules baseline | Model |
-| --- | --- | --- |
-| Precision | | |
-| Fraud value caught | | |
-| False positives per 1,000 txns | | |
-| API latency p95 | n/a | |
+| Detector | Precision | Fraud cases caught | Fraud value caught | PR-AUC |
+| --- | ---: | ---: | ---: | ---: |
+| Rules baseline (8 rules) | 37.4% | 60.7% | US$16,519 | 0.41 |
+| XGBoost, no graph features | 53.9% | 87.6% | US$23,453 | 0.90 |
+| **XGBoost + graph features** | **56.2%** | **91.3%** | **US$23,861** | **0.90** |
+
+Best possible precision at this budget is about 62% (fraud is 0.15% of test transactions).
+
+| Real-time scoring | |
+| --- | --- |
+| In-process latency | p50 0.12 ms, p95 0.24 ms |
+| Through the HTTP API | p50 1.7 ms, p95 2.6 ms (target: < 300 ms) |
+| Live decisions on the test week | 83 blocked (all fraud), 231 sent for review, 76% of all alerts were fraud |
+
+| Revenue assurance | |
+| --- | --- |
+| Ledger breaks (missing, duplicate, amount mismatch) | 642 of 642 planted breaks found |
+| Fee leakage | 5,621 under-charged transactions grouped into 2 root causes (tariff slip from 18 Oct; ZiG USSD fee outage 10-12 Oct) |
+
+Full write-ups: [EDA](docs/reports/01_eda.md) · [rules and RA](docs/reports/02_rules_and_ra.md) ·
+[model](docs/reports/03_model.md) · [monitoring](docs/reports/04_monitoring.md) ·
+[model card](docs/model_card.md) · [one-pager](docs/one_pager.md)
 
 ## Architecture
 
-Batch path: PaySim + synthetic layer → PostgreSQL → dbt marts → XGBoost + SHAP → MLflow registry.
-Real-time path: Redpanda (Kafka API) replay → consumer → FastAPI `/score` → `fraud.decisions`
-→ Power BI dashboards and Streamlit investigator queue. Evidently monitors drift.
-See `docs/architecture.md` (Phase 6).
+```text
+simulate ─> PostgreSQL raw ─> dbt marts ─> point-in-time features + nightly graph ─> XGBoost
+                                                                                    │
+payment switch ─> Kafka (Redpanda) ─> consumer ─┐                                   ▼
+HTTP client ────────────────> FastAPI /score ───┼─> Scorer (features + model + rules + SHAP)
+replay tool (no broker) ────────────────────────┘          └─> fraud.decisions
+fraud.decisions ─> dbt alert marts ─> Power BI + Streamlit queue ─> analyst labels ─> retrain
+```
+
+Details: [docs/architecture.md](docs/architecture.md). Design decisions: [docs/decisions](docs/decisions).
 
 ## Quick start (Windows, PowerShell)
 
-Prerequisites: Python 3.11+, Git, Docker Desktop with WSL2.
+Prerequisites: Python 3.11+, Git, and either Docker Desktop or a local PostgreSQL on port 5433.
 
 ```powershell
-git clone https://github.com/<you>/momo-fraud-ra-engine.git
+git clone https://github.com/lazziemapfurira/momo-fraud-ra-engine.git
 cd momo-fraud-ra-engine
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
+pip install -e ".[dev,dbt]"      # add ,tracking,app,stream for MLflow, Streamlit, Kafka
 copy .env.example .env
-pre-commit install
 
-invoke up          # Postgres on localhost:5433, Redpanda on 19092, MLflow on 5000
-invoke test        # unit tests
-invoke api         # http://127.0.0.1:8000/health
+invoke up       # PostgreSQL, Redpanda, MLflow in Docker
+invoke all      # simulate -> load -> dbt -> features -> rules -> train -> replay -> monitoring
+invoke api      # http://127.0.0.1:8000/docs
+invoke app      # Streamlit investigator queue
 ```
 
-Load data (Phase 1): download PaySim from
-[Kaggle](https://www.kaggle.com/datasets/ealaxi/paysim1), save it as `data/raw/paysim.csv`, then:
-
-```powershell
-invoke load            # 10% stratified sample (SAMPLE_FRAC in .env)
-invoke load --frac 1.0 # full dataset
-```
+Step-by-step explanation of every command: [docs/LEARNING_GUIDE.md](docs/LEARNING_GUIDE.md).
 
 ## Repo layout
 
 ```text
-src/momo_fraud/   ingest, rules, features, models, ra, api, streaming, monitoring
-sql/              DDL and revenue assurance queries
-dbt/momo_dbt/     staging -> intermediate -> marts, with tests
-dashboards/       Power BI (.pbix + screenshots) and Streamlit queue
-docs/             architecture, data dictionary, model card, decisions (ADRs), one-pager
-tests/            unit and integration tests
+src/momo_fraud/
+  ingest/       simulate.py (synthetic data), load_raw.py, load_paysim.py (optional)
+  features/     engine.py (point-in-time), graph.py (nightly), build.py
+  rules/        rules.yaml, engine.py
+  models/       split.py, train.py, metrics.py, explain.py
+  scoring.py    shared real-time scorer
+  api/          FastAPI service, schemas, load test
+  streaming/    Kafka producer/consumer, broker-free replay
+  monitoring/   PSI drift report
+  reports/      EDA, rules/RA report, BI export
+dbt/momo_dbt/   staging -> intermediate -> marts (incl. revenue assurance and alert marts)
+sql/            DDL and standalone revenue assurance queries
+dashboards/     Streamlit queue; Power BI (see docs/powerbi_guide.md)
+models/latest/  trained model + metadata used by the API
+docs/           reports, model card, data dictionary, architecture, ADRs, guides
+tests/          unit tests (simulator, features, rules, API, consumer)
 ```
 
-## Data caveats
+## Tech
 
-- PaySim fraud occurs only in TRANSFER and CASH_OUT transactions.
-- PaySim balance columns are inconsistent and leak the label; models are reported with and
-  without them.
-- `is_flagged_fraud` is the simulator's own rule and is used only as a baseline.
-- All Zimbabwe fields (agents, devices, SIM swaps, ZiG/US$, fees) are generated; see
-  `docs/data_dictionary.md`.
-
-## Roadmap
-
-| Phase | Focus | Gate |
-| --- | --- | --- |
-| 0 | Setup | Services start; CI green |
-| 1 | Data and warehouse | dbt tests pass; EDA written up |
-| 2 | Rules and revenue assurance | Baseline metrics + leakage report |
-| 3 | ML and graph features | Beats rules at 0.5% alert budget |
-| 4 | Real-time scoring | p95 < 300 ms under load |
-| 5 | BI and case queue | Dashboards demoed |
-| 6 | Monitor, document, ship | Fresh clone runs end to end |
+Python · PostgreSQL · dbt · XGBoost · SHAP · NetworkX · FastAPI · Pydantic · Kafka (Redpanda) ·
+MLflow · Streamlit · Power BI · pytest · ruff · GitHub Actions
 
 ## Author
 
-Lazarus Mapfurira · [GitHub](https://github.com/lazziemapfurira)
+Lazarus Mapfurira · [GitHub](https://github.com/lazziemapfurira). Built with help from Claude
+(AI pair programmer); commits are co-authored.
