@@ -21,7 +21,7 @@ PSI: < 0.10 stable, 0.10-0.25 watch, > 0.25 investigate.
 | `hours_since_sim_swap` | 0.000 | 0.000 | stable |
 | `is_new_device` | 0.000 | 0.000 | stable |
 
-**Score drift** (model scores on 25-31 Oct vs training sample): PSI **0.065**
+**Score drift** (model scores on 25-31 Oct vs training sample): PSI **0.029**
 (stable).
 
 The biggest shift is `amount_usd` (PSI 0.058). The test week includes
@@ -32,13 +32,13 @@ seasonality, not a broken pipeline. This is why drift alerts need a human look b
 
 | Date | Alerts | Precision | Capture rate | Missed |
 | --- | ---: | ---: | ---: | ---: |
-| 2026-10-25 | 29 | 72% | 88% | 3 |
-| 2026-10-26 | 44 | 77% | 92% | 3 |
-| 2026-10-27 | 57 | 82% | 82% | 10 |
-| 2026-10-28 | 54 | 63% | 89% | 4 |
-| 2026-10-29 | 70 | 84% | 94% | 4 |
-| 2026-10-30 | 45 | 80% | 77% | 11 |
-| 2026-10-31 | 15 | 40% | 67% | 3 |
+| 2026-10-25 | 33 | 73% | 100% | 0 |
+| 2026-10-26 | 43 | 84% | 97% | 1 |
+| 2026-10-27 | 64 | 86% | 96% | 2 |
+| 2026-10-28 | 53 | 68% | 95% | 2 |
+| 2026-10-29 | 74 | 85% | 100% | 0 |
+| 2026-10-30 | 56 | 79% | 94% | 3 |
+| 2026-10-31 | 17 | 53% | 100% | 0 |
 
 ## Retraining policy
 

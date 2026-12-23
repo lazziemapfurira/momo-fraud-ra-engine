@@ -83,6 +83,8 @@ def main() -> None:
     meta = json.loads(Path("models/latest/metadata.json").read_text())
     sample = train.sample(n=min(100_000, len(train)), random_state=1)
     train_scores = booster.inplace_predict(sample[meta["features"]].to_numpy(np.float32))
+    # fraud.decisions stores 6 decimals; round the same way so equal scores share a bin
+    train_scores = np.round(train_scores.astype(float), 6)
     score_psi = psi(train_scores, dec["score"].to_numpy()) if len(dec) else float("nan")
 
     daily = read_sql("select * from marts.mart_alerts_daily order by event_date")

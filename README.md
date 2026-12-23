@@ -27,7 +27,7 @@ cases (first model: 94.9%). How it was chosen and tested: [model_lab](model_lab/
 | Real-time scoring | |
 | --- | --- |
 | In-process latency | p50 0.56 ms, p95 1.23 ms |
-| Through the HTTP API | p50 1.7 ms, p95 2.6 ms, measured with the first model (target: < 300 ms) |
+| Through the HTTP API | p50 4.5 ms, p95 8.8 ms (target: < 300 ms) |
 | Live decisions on the test week | 45 blocked (all fraud), 295 sent for review, 79% of all alerts were fraud |
 
 | Revenue assurance | |
