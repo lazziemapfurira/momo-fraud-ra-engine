@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Model | XGBoost classifier (`models/latest/model.json`), version in `metadata.json` |
-| Trained | `python -m momo_fraud.models.train`, logged to MLflow (`sqlite:///mlflow.db` by default) |
+| Trained | `python model_lab/final_test.py`: XGBoost built like a random forest (200 trees, depth 8) |
 | Inputs | 32 point-in-time features + 5 nightly graph features (`features/engine.py`, `features/graph.py`) |
 | Output | Fraud score 0-1, decision (allow / review / block) and top three reason codes |
 
@@ -29,23 +29,25 @@ test 25-31 Oct.
 | --- | ---: | ---: | ---: | ---: |
 | Rules baseline | 37.4% | 60.7% | US$16,519 | 0.41 |
 | XGBoost without graph features | 53.9% | 87.6% | US$23,453 | 0.90 |
-| **XGBoost, full** | **56.2%** | **91.3%** | **US$23,861** | **0.90** |
+| XGBoost, first full model | 56.2% | 91.3% | US$23,861 | 0.90 |
+| **XGBoost forest (current)** | **61.1%** | **99.3%** | **US$25,080** | **0.98** |
 
 The best possible precision at this budget is about 62% (fraud is 0.15% of test
-transactions). Recall by scenario: SIM-swap takeover 90%, social engineering 93%.
+transactions). On a second simulated month with different customers, the current model caught
+98.7% of fraud cases with 52.5% precision (best possible there: about 53%).
 
 ## Explainability
 
-SHAP TreeExplainer. The most important features are the share of the balance being moved,
+SHAP TreeExplainer. For the first model, the most important features are the share of the balance being moved,
 whether the receiver shares handsets with other accounts, and how new the sender and receiver
 accounts are. Each alert carries plain-English reasons (`models/explain.py`).
 
 ## Fairness
 
-At the 0.25% budget, legitimate customers in **Bulawayo (5.3x)** and **Harare (2.7x)** are
+At the 0.25% budget, legitimate customers in **Bulawayo (5.3x)** and **Harare (2.3x)** are
 flagged more often than average, because the simulator places mule rings in those cities and
-some features describe neighbourhood-level patterns (receivers who share handsets). App users'
-false-positive rate is 1.5x the average.
+some features describe neighbourhood-level patterns (receivers who share handsets). The new model did not fix this: the first
+model's figures were 5.3x and 2.7x.
 
 With real data this would need action: check whether flags concentrate on particular
 customer groups, consider province-blind features, and track false-positive rates by

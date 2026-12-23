@@ -70,7 +70,8 @@ def score_transaction(s):
         ("C_SENDER", shared, 1, 1),
         (receiver, s["receiver_ring"], 6 if s["receiver_ring"] > 1 else 1, 1),
     ]
-    graph = pd.DataFrame(links, columns=["account_id", "device_ring_size", "in_degree", "out_degree"])
+    columns = ["account_id", "device_ring_size", "in_degree", "out_degree"]
+    graph = pd.DataFrame(links, columns=columns)
     graph["snapshot_date"] = TODAY
     scorer = Scorer(people, {TODAY - timedelta(days=d): RATE for d in range(10)}, graph)
 
@@ -159,7 +160,7 @@ def queue():
     b.metric("You have checked", len(done))
     right = sum(row["you_said_fraud"] == row["really_fraud"] for row in done.values())
     c.metric("You were right", f"{right} of {len(done)}")
-    st.caption("Simulated alerts from 25-31 October. Your answers disappear when you close the page.")
+    st.caption("Simulated alerts from 25-31 October. Your answers are not saved.")
     for x in still_open.head(10).itertuples():
         title = (f"{x.decision.upper()} | score {x.score:.2f} | {x.txn_type.replace('_', ' ')} | "
                  f"US\\${x.amount_usd:,.2f} | {x.event_ts[:16]}")  # fmt: skip
@@ -216,7 +217,12 @@ def money():
 st.set_page_config(page_title="MoMo Fraud Engine", page_icon="🛡️", layout="wide")
 st.title("MoMo Fraud & Revenue Assurance Engine")
 st.caption("A working demo for mobile money in Zimbabwe. All data is simulated.")
-pages = {"Try a transaction": try_it, "Alert queue": queue, "Results": results, "Lost revenue": money}
+pages = {
+    "Try a transaction": try_it,
+    "Alert queue": queue,
+    "Results": results,
+    "Lost revenue": money,
+}
 for tab, page in zip(st.tabs(list(pages)), pages.values(), strict=True):
     with tab:
         page()

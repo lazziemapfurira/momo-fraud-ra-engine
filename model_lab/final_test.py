@@ -2,7 +2,8 @@
 
 python model_lab/final_test.py
 
-The winner is whichever model scored best in find_best_model.py. The final exam is:
+The winner is the best model in find_best_model.py that the engine can load (XGBoost files
+only; scikit-learn's random forest scored slightly higher but cannot be loaded). The final exam is:
     A: 25-31 October, which was never used to choose the model
     B: the same week in a completely new simulated month, with different people
 The rules and the engine's old model sit the same exams, for a fair comparison.
@@ -16,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import xgboost as xgb
-from find_best_model import CLUES, exam_data, simple_models, xgboost_models
+from find_best_model import CLUES, exam_data, forest_models, xgboost_models
 from sklearn.metrics import average_precision_score
 
 from momo_fraud.models.metrics import at_budget
@@ -27,10 +28,10 @@ SAVE_TO = Path("model_lab/models")
 OLD = Path("model_lab/old_model")  # a copy of the engine's first model
 
 results = pd.concat(pd.read_csv(f) for f in Path("model_lab").glob("results_*.csv"))
+results = results[results["model"].str.startswith("xgboost")]
 winner = results.sort_values("quality", ascending=False).iloc[0]
 print("Winner:", winner["model"])
-assert winner["model"].startswith("xgboost"), "The engine can only load XGBoost models"
-make = dict([*simple_models(), *xgboost_models()])[winner["model"]]
+make = dict([*forest_models(), *xgboost_models()])[winner["model"]]
 
 # Train on 1-19 October, then choose the review and block cut-offs on 20-24 October
 data = pd.read_pickle("data/processed/lab_sim.pkl")

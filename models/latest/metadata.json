@@ -1,5 +1,5 @@
 {
-  "model_version": "xgb-20261202-5466bd08",
+  "model_version": "xgb-lab-20261223-03c0a9e9",
   "features": [
     "amount_usd",
     "log_amount_usd",
@@ -39,32 +39,36 @@
     "dst_device_ring_size",
     "dst_in_degree_7d"
   ],
-  "review_threshold": 0.3614808917045593,
-  "block_threshold": 0.9725452661514282,
+  "review_threshold": 0.22503846883773804,
+  "block_threshold": 0.6329860687255859,
   "headline_budget": 0.0025,
   "trained_on": "2026-10-01 to 2026-10-19 (labels known by 2026-10-20)",
-  "best_iteration": 88,
+  "best_iteration": 0,
   "test_metrics_at_budget": {
     "budget": 0.0025,
     "alerts": 447,
-    "precision": 0.5615212527964206,
-    "recall": 0.9127272727272727,
-    "fraud_value_caught_usd": 23860.9298771583,
-    "value_recall": 0.9498787181981623,
-    "false_positives_per_1000": 1.096221391977449,
+    "precision": 0.610738255033557,
+    "recall": 0.9927272727272727,
+    "fraud_value_caught_usd": 25079.728515625,
+    "value_recall": 0.9983978449669698,
+    "false_positives_per_1000": 0.9731761336942661,
     "max_possible_precision": 0.6152125279642058
   },
   "params": {
-    "n_estimators": 800,
-    "learning_rate": 0.05,
-    "max_depth": 5,
-    "min_child_weight": 2,
-    "subsample": 0.8,
-    "colsample_bytree": 0.8,
-    "reg_lambda": 1.0,
-    "tree_method": "hist",
-    "eval_metric": "aucpr",
-    "early_stopping_rounds": 60,
-    "random_state": 42
+    "objective": "binary:logistic",
+    "base_score": 0.5,
+    "colsample_bynode": 0.3,
+    "enable_categorical": true,
+    "learning_rate": 1.0,
+    "max_depth": 8,
+    "min_child_weight": 1,
+    "n_estimators": 1,
+    "n_jobs": 2,
+    "num_parallel_tree": 200,
+    "random_state": 42,
+    "reg_lambda": 0.1,
+    "scale_pos_weight": 1.0,
+    "subsample": 0.5,
+    "tree_method": "hist"
   }
 }

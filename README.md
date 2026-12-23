@@ -9,21 +9,26 @@ plain-English reasons, and reconciles fees and ledger postings to find revenue l
 > with planted fraud and billing faults (ADR 0002). Results show the method works on those
 > patterns; they are not a claim about any real operator.
 
+**Live demo:** https://momo-fraud-engine.streamlit.app/
+
 ## Results (test week 25-31 Oct, alert budget 0.25% = 447 alerts)
 
 | Detector | Precision | Fraud cases caught | Fraud value caught | PR-AUC |
 | --- | ---: | ---: | ---: | ---: |
 | Rules baseline (8 rules) | 37.4% | 60.7% | US$16,519 | 0.41 |
 | XGBoost, no graph features | 53.9% | 87.6% | US$23,453 | 0.90 |
-| **XGBoost + graph features** | **56.2%** | **91.3%** | **US$23,861** | **0.90** |
+| XGBoost + graph features (first model) | 56.2% | 91.3% | US$23,861 | 0.90 |
+| **XGBoost forest (current model)** | **61.1%** | **99.3%** | **US$25,080** | **0.98** |
 
 Best possible precision at this budget is about 62% (fraud is 0.15% of test transactions).
+On a second simulated month with different customers, the current model caught 98.7% of fraud
+cases (first model: 94.9%). How it was chosen and tested: [model_lab](model_lab/README.md).
 
 | Real-time scoring | |
 | --- | --- |
-| In-process latency | p50 0.12 ms, p95 0.24 ms |
-| Through the HTTP API | p50 1.7 ms, p95 2.6 ms (target: < 300 ms) |
-| Live decisions on the test week | 83 blocked (all fraud), 231 sent for review, 76% of all alerts were fraud |
+| In-process latency | p50 0.56 ms, p95 1.23 ms |
+| Through the HTTP API | p50 1.7 ms, p95 2.6 ms, measured with the first model (target: < 300 ms) |
+| Live decisions on the test week | 45 blocked (all fraud), 295 sent for review, 79% of all alerts were fraud |
 
 | Revenue assurance | |
 | --- | --- |
