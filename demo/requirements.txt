@@ -1,0 +1,6 @@
+streamlit>=1.50
+pandas>=2.2
+numpy>=1.26
+xgboost-cpu>=3.0,<4
+pyyaml>=6.0
+networkx>=3.2
