@@ -76,7 +76,7 @@ def main() -> None:
     from confluent_kafka import Consumer  # optional dependency
 
     from momo_fraud.config import get_settings
-    from momo_fraud.db import copy_dataframe, get_engine
+    from momo_fraud.db import get_engine, insert_new_rows
     from momo_fraud.scoring import load_scorer_from_db
     from momo_fraud.streaming.replay import warm_start
 
@@ -90,6 +90,8 @@ def main() -> None:
             "bootstrap.servers": s.kafka_bootstrap,
             "group.id": "fraud-scorer",
             "auto.offset.reset": "earliest",
+            # Only mark messages as read after their decisions are stored (see sink)
+            "enable.auto.commit": False,
         }
     )
     consumer.subscribe([s.kafka_topic_transactions])
@@ -105,6 +107,7 @@ def main() -> None:
             [
                 (
                     d.txn_id,
+                    d.event_ts,
                     d.model_version,
                     d.score,
                     d.decision,
@@ -113,11 +116,22 @@ def main() -> None:
                 )
                 for d in decisions
             ],
-            columns=["txn_id", "model_version", "score", "decision", "reasons", "latency_ms"],
+            columns=[
+                "txn_id",
+                "event_ts",
+                "model_version",
+                "score",
+                "decision",
+                "reasons",
+                "latency_ms",
+            ],
         )
-        copy_dataframe(engine, df, "fraud.decisions", truncate=False)
-        consumer.commit(asynchronous=True)
-        log.info("stored %s decisions (%s flagged)", len(df), int((df.decision != "allow").sum()))
+        # Kafka can deliver a message twice, for example after a restart
+        new = insert_new_rows(engine, df, "fraud.decisions", key="txn_id")
+        consumer.commit(asynchronous=False)
+        flagged = int((df.decision != "allow").sum())
+        repeats = len(df) - new
+        log.info("stored %s decisions, skipped %s repeats (%s flagged)", new, repeats, flagged)
 
     try:
         run(scorer, poll, sink)

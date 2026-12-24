@@ -70,7 +70,7 @@ if not daily.empty:
 with st.sidebar:
     analyst = st.text_input("Analyst name", value="analyst1")
     decisions = st.multiselect("Show", ["block", "review"], default=["block", "review"])
-    limit = st.slider("Alerts to load", 10, 200, 50)
+    limit = st.slider("Alerts to load", 10, 300, 300)
 
 queue = load_queue(decisions or ["block", "review"], limit)
 st.subheader(f"Open alerts ({len(queue)})")

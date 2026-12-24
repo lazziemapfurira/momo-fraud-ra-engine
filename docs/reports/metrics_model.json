@@ -17,8 +17,8 @@
       "alerts": 894,
       "precision": 0.19239373601789708,
       "recall": 0.6254545454545455,
-      "fraud_value_caught_usd": 17234.664740862907,
-      "value_recall": 0.6860940179995866,
+      "fraud_value_caught_usd": 17234.66474086291,
+      "value_recall": 0.6860940179995867,
       "false_positives_per_1000": 4.038121658202645,
       "max_possible_precision": 0.3076062639821029,
       "pr_auc": 0.41047555422886456,
@@ -41,64 +41,64 @@
     {
       "budget": 0.0025,
       "alerts": 447,
-      "precision": 0.5391498881431768,
-      "recall": 0.8763636363636363,
-      "fraud_value_caught_usd": 23452.85536477111,
-      "value_recall": 0.933633697708548,
-      "false_positives_per_1000": 1.1521510548334415,
+      "precision": 0.5883668903803132,
+      "recall": 0.9563636363636364,
+      "fraud_value_caught_usd": 24726.76889583752,
+      "value_recall": 0.9843468659804614,
+      "false_positives_per_1000": 1.0291057965502584,
       "max_possible_precision": 0.6152125279642058,
-      "pr_auc": 0.8979530813473336,
-      "roc_auc": 0.9995530650582998
+      "pr_auc": 0.9453837429771106,
+      "roc_auc": 0.9993197438956762
     },
     {
       "budget": 0.005,
       "alerts": 894,
-      "precision": 0.30089485458612975,
-      "recall": 0.9781818181818182,
-      "fraud_value_caught_usd": 24868.948987667292,
-      "value_recall": 0.9900069070633467,
-      "false_positives_per_1000": 3.495603928499519,
+      "precision": 0.2975391498881432,
+      "recall": 0.9672727272727273,
+      "fraud_value_caught_usd": 24894.59536420473,
+      "value_recall": 0.9910278625498775,
+      "false_positives_per_1000": 3.512382827356317,
       "max_possible_precision": 0.3076062639821029,
-      "pr_auc": 0.8979530813473336,
-      "roc_auc": 0.9995530650582998
+      "pr_auc": 0.9453837429771106,
+      "roc_auc": 0.9993197438956762
     },
     {
       "budget": 0.01,
       "alerts": 1788,
-      "precision": 0.15324384787472037,
-      "recall": 0.9963636363636363,
-      "fraud_value_caught_usd": 25099.85259642063,
-      "value_recall": 0.9991989387670195,
-      "false_positives_per_1000": 8.467750956397234,
+      "precision": 0.15044742729306487,
+      "recall": 0.9781818181818182,
+      "fraud_value_caught_usd": 24939.591611292064,
+      "value_recall": 0.99281911619033,
+      "false_positives_per_1000": 8.495715787825231,
       "max_possible_precision": 0.15380313199105144,
-      "pr_auc": 0.8979530813473336,
-      "roc_auc": 0.9995530650582998
+      "pr_auc": 0.9453837429771106,
+      "roc_auc": 0.9993197438956762
     }
   ],
   "XGBoost, full": [
     {
       "budget": 0.0025,
       "alerts": 447,
-      "precision": 0.5615212527964206,
-      "recall": 0.9127272727272727,
-      "fraud_value_caught_usd": 23860.9298771583,
-      "value_recall": 0.9498787181981623,
-      "false_positives_per_1000": 1.096221391977449,
+      "precision": 0.610738255033557,
+      "recall": 0.9927272727272727,
+      "fraud_value_caught_usd": 25079.72995808664,
+      "value_recall": 0.998397877534039,
+      "false_positives_per_1000": 0.9731761336942661,
       "max_possible_precision": 0.6152125279642058,
-      "pr_auc": 0.9043103703795236,
-      "roc_auc": 0.9997484991579803
+      "pr_auc": 0.9777354604654267,
+      "roc_auc": 0.9999627851268833
     },
     {
       "budget": 0.005,
       "alerts": 894,
-      "precision": 0.3053691275167785,
-      "recall": 0.9927272727272727,
-      "fraud_value_caught_usd": 25028.075234754622,
-      "value_recall": 0.9963415569027769,
-      "false_positives_per_1000": 3.473232063357122,
+      "precision": 0.3076062639821029,
+      "recall": 1.0,
+      "fraud_value_caught_usd": 25119.975234754624,
+      "value_recall": 1.0,
+      "false_positives_per_1000": 3.462046130785924,
       "max_possible_precision": 0.3076062639821029,
-      "pr_auc": 0.9043103703795236,
-      "roc_auc": 0.9997484991579803
+      "pr_auc": 0.9777354604654267,
+      "roc_auc": 0.9999627851268833
     },
     {
       "budget": 0.01,
@@ -109,136 +109,136 @@
       "value_recall": 1.0,
       "false_positives_per_1000": 8.462157990111635,
       "max_possible_precision": 0.15380313199105144,
-      "pr_auc": 0.9043103703795236,
-      "roc_auc": 0.9997484991579803
+      "pr_auc": 0.9777354604654267,
+      "roc_auc": 0.9999627851268833
     }
   ],
   "by_scenario": [
     {
       "scenario": "ato_sim_swap",
       "fraud_txns": 170,
-      "caught": 153,
-      "recall": 0.9
+      "caught": 170,
+      "recall": 1.0
     },
     {
       "scenario": "social_engineering",
       "fraud_txns": 105,
-      "caught": 98,
-      "recall": 0.9333333333333333
+      "caught": 103,
+      "recall": 0.9809523809523809
     }
   ],
   "examples": [
     {
       "txn_id": 474461,
-      "score": 0.9724231362342834,
+      "score": 0.6070915460586548,
       "is_fraud": 1,
       "reasons": [
         {
-          "feature": "amount_to_balance",
-          "reason": "Moves most of the available balance",
-          "impact": 4.2444
-        },
-        {
           "feature": "device_n_accounts",
           "reason": "Handset used by several different accounts",
-          "impact": 2.2475
+          "impact": 1.0858
         },
         {
-          "feature": "src_tenure_days",
-          "reason": "Recently registered account",
-          "impact": 1.0271
+          "feature": "amount_to_balance",
+          "reason": "Moves most of the available balance",
+          "impact": 0.4902
+        },
+        {
+          "feature": "src_device_ring_size",
+          "reason": "Account shares handsets with other accounts",
+          "impact": 0.289
         }
       ]
     },
     {
       "txn_id": 474482,
-      "score": 0.9723383784294128,
+      "score": 0.6806307435035706,
       "is_fraud": 1,
       "reasons": [
         {
-          "feature": "amount_to_balance",
-          "reason": "Moves most of the available balance",
-          "impact": 4.1938
-        },
-        {
           "feature": "device_n_accounts",
           "reason": "Handset used by several different accounts",
-          "impact": 1.7889
+          "impact": 0.8581
+        },
+        {
+          "feature": "amount_to_balance",
+          "reason": "Moves most of the available balance",
+          "impact": 0.6423
         },
         {
           "feature": "src_tenure_days",
           "reason": "Recently registered account",
-          "impact": 1.585
+          "impact": 0.4846
         }
       ]
     },
     {
       "txn_id": 474536,
-      "score": 0.6486254930496216,
+      "score": 0.3715860843658447,
       "is_fraud": 1,
       "reasons": [
         {
           "feature": "dst_device_ring_size",
           "reason": "Receiver shares handsets with other accounts",
-          "impact": 2.3675
+          "impact": 0.7829
         },
         {
           "feature": "hours_since_sim_swap",
           "reason": "SIM card was swapped recently",
-          "impact": 2.3595
+          "impact": 0.4597
         },
         {
-          "feature": "dst_tenure_days",
-          "reason": "Receiver account is recently registered",
-          "impact": 0.9372
+          "feature": "is_new_device",
+          "reason": "Handset never used on this account before",
+          "impact": 0.1316
         }
       ]
     },
     {
       "txn_id": 474622,
-      "score": 0.928045392036438,
+      "score": 0.3147459924221039,
       "is_fraud": 1,
       "reasons": [
         {
           "feature": "dst_device_ring_size",
           "reason": "Receiver shares handsets with other accounts",
-          "impact": 3.5133
+          "impact": 0.938
         },
         {
           "feature": "amount_to_balance",
           "reason": "Moves most of the available balance",
-          "impact": 2.7381
+          "impact": 0.4396
         },
         {
-          "feature": "dst_tenure_days",
-          "reason": "Receiver account is recently registered",
-          "impact": 0.9848
+          "feature": "is_night",
+          "reason": "Night-time transaction",
+          "impact": 0.0175
         }
       ]
     },
     {
       "txn_id": 474623,
-      "score": 0.9213869571685791,
+      "score": 0.2851223349571228,
       "is_fraud": 1,
       "reasons": [
         {
           "feature": "dst_device_ring_size",
           "reason": "Receiver shares handsets with other accounts",
-          "impact": 3.4863
+          "impact": 0.8917
         },
         {
           "feature": "amount_to_balance",
           "reason": "Moves most of the available balance",
-          "impact": 2.7852
+          "impact": 0.405
         },
         {
-          "feature": "dst_tenure_days",
-          "reason": "Receiver account is recently registered",
-          "impact": 0.9968
+          "feature": "is_transfer",
+          "reason": "Person-to-person transfer",
+          "impact": 0.0128
         }
       ]
     }
   ],
   "late_labels_in_training": 217,
-  "model_version": "xgb-20261202-5466bd08"
+  "model_version": "xgb-20261224-eceebe50"
 }

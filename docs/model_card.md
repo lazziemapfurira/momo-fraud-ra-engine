@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Model | XGBoost classifier (`models/latest/model.json`), version in `metadata.json` |
-| Trained | `python model_lab/final_test.py`: XGBoost built like a random forest (200 trees, depth 8) |
+| Trained | `python -m momo_fraud.models.train`: XGBoost built like a random forest (200 trees, depth 8) |
 | Inputs | 32 point-in-time features + 5 nightly graph features (`features/engine.py`, `features/graph.py`) |
 | Output | Fraud score 0-1, decision (allow / review / block) and top three reason codes |
 

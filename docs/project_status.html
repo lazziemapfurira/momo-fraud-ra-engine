@@ -64,19 +64,19 @@ Code: <a href="https://github.com/lazziemapfurira/momo-fraud-ra-engine/tree/demo
 
 <h2>Where the project stands</h2>
 <table><tr><th style="width:36%">Step</th><th style="width:17%">Status</th><th>Detail</th></tr>
-<tr><td>1. Run it locally</td><td>Done</td><td>PostgreSQL, dbt, the API and the investigator screen all run. All 52 database steps and 27 automatic tests pass.</td></tr>
-<tr><td>2. Understand it</td><td>In progress</td><td>Data explored, first model trained by hand, first alert investigated.</td></tr>
-<tr><td>3. Fix reliability gaps</td><td>To do</td><td>See the known problems below.</td></tr>
-<tr><td>4. Learn from investigators</td><td>Next</td><td>Decisions are saved, but the model does not use them yet.</td></tr>
+<tr><td>1. Run it locally</td><td>Done</td><td>PostgreSQL, dbt, the API and the investigator screen all run. All 52 database steps and 31 automatic tests pass.</td></tr>
+<tr><td>2. Understand it</td><td>In progress</td><td>Data explored, first model trained by hand, 11 alerts investigated, all correctly.</td></tr>
+<tr><td>3. Fix reliability gaps</td><td>Done</td><td>Repeated messages are skipped. If a nightly record of account links is missing, the latest earlier one is used. Still to run: a test against a real Kafka server.</td></tr>
+<tr><td>4. Learn from investigators</td><td>Done</td><td><code>invoke retrain</code> studies investigators' decisions. A new model can only replace the current one if it does better on days neither has studied.</td></tr>
 <tr><td>5. Stronger evidence</td><td>Partly done</td><td>Tested on new customers. A new kind of fraud and fairness are left.</td></tr>
 <tr><td>6. Showcase</td><td>Partly done</td><td>The demo is online. Screenshots, a video and Power BI are left.</td></tr></table>
 
 <h2>Known problems</h2>
 <ul>
 <li><b>Unfair flags:</b> honest customers in Bulawayo are flagged 5.3 times more often than average, and in Harare 2.3 times. The new model did not fix this.</li>
-<li><b>Kafka:</b> the live message stream can fail if a message is delivered twice, and it has not been run against a real message server.</li>
-<li><b>New dates:</b> if the nightly record of links between accounts is missing, those clues silently become zero.</li>
-<li><b>Old training command:</b> <code>invoke train</code> and <code>invoke all</code> would replace the current model with the older type. Do not run them until this is fixed.</li>
+<li><b>Kafka:</b> the live message stream has been tested with stand-in messages, not against a real message server.</li>
+<li><b>New kinds of fraud:</b> the model has only seen two. How it handles a third is not known.</li>
+<li><b>Few investigator decisions:</b> only 11 so far, all confirming fraud. The model also needs examples that were cleared.</li>
 </ul>
 
 <h2>Using it</h2>
@@ -86,7 +86,8 @@ Code: <a href="https://github.com/lazziemapfurira/momo-fraud-ra-engine/tree/demo
 <li>In the project folder, run:</li></ol>
 <pre>.venv\Scripts\Activate.ps1
 invoke app      # investigator screen
-invoke api      # scoring service, http://127.0.0.1:8000/docs</pre>
+invoke api      # scoring service, http://127.0.0.1:8000/docs
+invoke retrain  # learn from investigators' decisions</pre>
 <p>To set it up on another computer, follow the README. To rebuild the model, follow <code>model_lab/README.md</code>.</p>
 
 <h2>Where to find things</h2>

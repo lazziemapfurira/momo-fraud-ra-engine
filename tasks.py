@@ -88,6 +88,12 @@ def train(c):
 
 
 @task
+def retrain(c, promote=False):
+    """Learn from investigators' decisions; --promote replaces the model only if it is better."""
+    _run(c, f"{PY}.models.retrain" + (" --promote" if promote else ""))
+
+
+@task
 def replay(c, start="2026-10-25", end="2026-11-01"):
     """Phase 4: replay transactions through the real-time scorer."""
     _run(c, f"{PY}.streaming.replay --start {start} --end {end}")

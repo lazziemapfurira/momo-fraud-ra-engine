@@ -39,6 +39,7 @@ cases (first model: 94.9%). How it was chosen and tested: [model_lab](model_lab/
 
 Full write-ups: [EDA](docs/reports/01_eda.md) · [rules and RA](docs/reports/02_rules_and_ra.md) ·
 [model](docs/reports/03_model.md) · [monitoring](docs/reports/04_monitoring.md) ·
+[retraining](docs/reports/05_retraining.md) ·
 [model card](docs/model_card.md) · [one-pager](docs/one_pager.md)
 
 ## Architecture
@@ -70,6 +71,7 @@ invoke up       # PostgreSQL, Redpanda, MLflow in Docker
 invoke all      # simulate -> load -> dbt -> features -> rules -> train -> replay -> monitoring
 invoke api      # http://127.0.0.1:8000/docs
 invoke app      # Streamlit investigator queue
+invoke retrain  # learn from investigators' decisions; add --promote to use a better model
 ```
 
 Step-by-step explanation of every command: [docs/LEARNING_GUIDE.md](docs/LEARNING_GUIDE.md).

@@ -46,6 +46,27 @@ def copy_dataframe(engine: Engine, df: pd.DataFrame, table: str, truncate: bool 
     return len(df)
 
 
+def insert_new_rows(engine: Engine, df: pd.DataFrame, table: str, key: str) -> int:
+    """Bulk-insert rows whose key is not stored yet, so repeated messages are harmless."""
+    buf = io.StringIO()
+    df.to_csv(buf, index=False, header=False, quoting=csv.QUOTE_MINIMAL)
+    buf.seek(0)
+    cols = ", ".join(df.columns)
+    with engine.begin() as conn:
+        conn.execute(
+            text(f"CREATE TEMP TABLE new_rows ON COMMIT DROP AS SELECT {cols} FROM {table} LIMIT 0")
+        )
+        with conn.connection.dbapi_connection.cursor() as cur:
+            cur.copy_expert(f"COPY new_rows ({cols}) FROM STDIN WITH (FORMAT csv)", buf)
+        done = conn.execute(
+            text(
+                f"INSERT INTO {table} ({cols}) SELECT {cols} FROM new_rows "
+                f"ON CONFLICT ({key}) DO NOTHING"
+            )
+        )
+        return done.rowcount
+
+
 def read_sql(query: str, engine: Engine | None = None, **params) -> pd.DataFrame:
     engine = engine or get_engine()
     with engine.connect() as conn:

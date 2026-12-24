@@ -7,9 +7,11 @@ transaction in exactly the same way.
 from __future__ import annotations
 
 import json
+import logging
 import time
+from bisect import bisect_right
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +22,8 @@ from momo_fraud.features.engine import AccountInfo, FeatureEngine, Txn
 from momo_fraud.features.graph import GRAPH_FEATURES
 from momo_fraud.models.explain import reason_codes
 from momo_fraud.rules.engine import CompiledRules
+
+log = logging.getLogger(__name__)
 
 MODEL_DIR = Path(__file__).resolve().parents[2] / "models" / "latest"
 HARD_RULES = {"sim_swap_then_money_out", "shared_device"}  # always at least "review"
@@ -35,6 +39,7 @@ class Decision:
     model_version: str
     latency_ms: float
     features: dict = field(default_factory=dict, repr=False)
+    event_ts: datetime | None = None
 
 
 class Scorer:
@@ -56,6 +61,7 @@ class Scorer:
         self.compiled_rules = CompiledRules()
         self.rules = self.compiled_rules.rules
         self._graph: dict[tuple[date, str], tuple] = {}
+        self._warned: set[date] = set()
         if graph_snapshots is not None and len(graph_snapshots):
             g = graph_snapshots
             for r in g.itertuples(index=False):
@@ -64,10 +70,20 @@ class Scorer:
                     r.in_degree,
                     r.out_degree,
                 )
+        self._graph_days = sorted({d for d, _ in self._graph})
 
     # ------------------------------------------------------------------------- building blocks
+    def _graph_day(self, day: date) -> date:
+        """The newest nightly snapshot on or before this day. Never a later one."""
+        i = bisect_right(self._graph_days, day)
+        found = self._graph_days[i - 1] if i else None
+        if found != day and day not in self._warned:
+            self._warned.add(day)
+            log.warning("no graph snapshot for %s, using %s", day, found or "zeros")
+        return found or day
+
     def graph_features(self, t: Txn) -> dict[str, float]:
-        d = t.event_ts.date()
+        d = self._graph_day(t.event_ts.date())
         s = self._graph.get((d, t.account_id), (0.0, 0.0, 0.0))
         r = self._graph.get((d, t.counterparty_id), (0.0, 0.0, 0.0))
         return dict(zip(GRAPH_FEATURES, (s[0], s[1], s[2], r[0], r[1]), strict=True))
@@ -110,6 +126,7 @@ class Scorer:
             model_version=self.version,
             latency_ms=(time.perf_counter() - start) * 1000,
             features=f,
+            event_ts=t.event_ts,
         )
 
 

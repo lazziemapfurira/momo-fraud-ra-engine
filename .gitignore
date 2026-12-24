@@ -27,3 +27,6 @@ Thumbs.db
 .vscode/
 .idea/
 dbt/momo_dbt/.user.yml
+
+# Retrained model waiting for approval
+models/candidate/
