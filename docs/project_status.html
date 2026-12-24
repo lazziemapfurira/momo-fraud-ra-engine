@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>MoMo Fraud Engine: project status, 24 December 2026</title>
+<meta name="author" content="Lazarus Mapfurira">
+<style>
+@page { size: A4; margin: 18mm 17mm; }
+body { font: 10.5pt/1.5 "Segoe UI", Arial, sans-serif; color: #1c2733; margin: 0; }
+h1 { font-size: 23pt; line-height: 1.2; margin: 0 0 4pt; color: #12355b; }
+h2 { font-size: 14.5pt; margin: 20pt 0 6pt; color: #12355b; break-after: avoid; }
+h3 { font-size: 11pt; margin: 12pt 0 3pt; break-after: avoid; }
+p, ul, ol { margin: 0 0 8pt; } li { margin-bottom: 3pt; }
+.by { color: #55636f; margin-bottom: 14pt; }
+a { color: #1b5fa8; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; break-inside: avoid; }
+th { text-align: left; border-bottom: 1.5pt solid #12355b; padding: 4pt 6pt; }
+td { border-bottom: .5pt solid #ccd5dd; padding: 4pt 6pt; vertical-align: top; }
+.n { text-align: right; white-space: nowrap; }
+code, pre { font: 9pt/1.5 Consolas, monospace; }
+pre { background: #f2f5f8; padding: 7pt 9pt; margin: 4pt 0 9pt; white-space: pre-wrap; break-inside: avoid; }
+.bar { height: 11pt; background: #9fb3c6; } .bar.new { background: #1b5fa8; }
+.note { background: #f2f5f8; padding: 8pt 10pt; break-inside: avoid; }
+</style></head><body>
+<h1>MoMo Fraud &amp; Revenue Assurance Engine</h1>
+<p class="by">Project status, 24 December 2026 &nbsp;|&nbsp; Lazarus Mapfurira<br>
+Live demo: <a href="https://momo-fraud-engine.streamlit.app/">momo-fraud-engine.streamlit.app</a> &nbsp;|&nbsp;
+Code: <a href="https://github.com/lazziemapfurira/momo-fraud-ra-engine/tree/demo-app">github.com/lazziemapfurira/momo-fraud-ra-engine</a> (branch <code>demo-app</code>)</p>
+
+<p>The engine scores mobile-money transactions for fraud, explains each alert in plain English, and finds fees and ledger entries that went wrong. It is working from end to end, and a demo is online. In testing, the current model caught <b>99.3%</b> of fraud cases by flagging only 0.25% of transactions.</p>
+<p class="note"><b>All data is simulated.</b> It has two kinds of fraud: account takeover after a SIM swap, and customers tricked into sending money. The results show that the method works on those patterns. Expect lower results with real customers.</p>
+
+<h2>How it works</h2>
+<ol>
+<li>A transaction arrives, such as a cash-out of US$523.61.</li>
+<li>The engine works out 37 clues, using only what happened before that moment. Examples are the age of the account, the share of the balance being moved, and whether the phone is shared.</li>
+<li>The model gives a fraud score from 0 to 1. Eight fixed rules also check the transaction.</li>
+<li>The engine decides what to do.</li>
+</ol>
+<table><tr><th>Decision</th><th>When</th><th>What happens</th></tr>
+<tr><td>Allow</td><td>Score below 0.225</td><td>The transaction goes through</td></tr>
+<tr><td>Review</td><td>Score of 0.225 or more, or a serious rule matches</td><td>An investigator checks it</td></tr>
+<tr><td>Block</td><td>Score of 0.633 or more</td><td>Held until the customer is contacted</td></tr></table>
+
+<h3>A real example from the simulated data</h3>
+<p>On 30 October, account C020055 received US$602.17 from a fraud victim at 16:45. At 18:17 it cashed out US$523.61. The engine blocked the cash-out because the phone was used by more than one account, 87% of the balance was leaving, and the account was only 70 days old. One of these clues alone proves nothing. Together they are strong evidence.</p>
+
+<h2>Results</h2>
+<p>Every detector could flag the same number of transactions: 0.25% of the total. The bars show the share of fraud cases caught in the week of 25 to 31 October, which was never used to choose the model.</p>
+<table>
+<tr><th style="width:27%">Detector</th><th>Fraud cases caught</th><th class="n">Test week</th><th class="n">New customers</th></tr>
+<tr><td>Fixed rules</td><td><div class="bar" style="width:60.7%"></div></td><td class="n">60.7%</td><td class="n">59.7%</td></tr>
+<tr><td>First model</td><td><div class="bar" style="width:91.3%"></div></td><td class="n">91.3%</td><td class="n">94.9%</td></tr>
+<tr><td><b>Current model</b></td><td><div class="bar new" style="width:99.3%"></div></td><td class="n"><b>99.3%</b></td><td class="n"><b>98.7%</b></td></tr></table>
+<p>"New customers" is the same week in a second simulated month with completely different people.</p>
+<ul>
+<li><b>Choosing the model:</b> 41 models were compared. The winner is XGBoost built like a random forest, with 200 trees.</li>
+<li><b>Overfitting:</b> model quality (PR-AUC, where 1 is best) was 0.981 on the days it studied and 0.977 on later days, so there is little sign of it.</li>
+<li><b>Rare fraud:</b> only about 1 transaction in 540 is fraud, so accuracy is misleading. Models were judged on fraud caught within a fixed number of alerts.</li>
+<li><b>In use on the test week:</b> 340 alerts, of which 267 were fraud. All 45 blocked transactions were fraud.</li>
+</ul>
+<h3>Lost revenue</h3>
+<ul>
+<li><b>Fees:</b> about 5,600 transactions were under-charged, losing roughly US$4,160. The causes were a wrong tariff on US$100 to US$300 cash-outs from 18 October, and missing fees on ZiG USSD transfers from 10 to 12 October.</li>
+<li><b>Ledger:</b> all 642 planted problems were found: 321 missing entries, 196 recorded twice and 125 with the wrong amount.</li>
+</ul>
+
+<h2>Where the project stands</h2>
+<table><tr><th style="width:36%">Step</th><th style="width:17%">Status</th><th>Detail</th></tr>
+<tr><td>1. Run it locally</td><td>Done</td><td>PostgreSQL, dbt, the API and the investigator screen all run. All 52 database steps and 27 automatic tests pass.</td></tr>
+<tr><td>2. Understand it</td><td>In progress</td><td>Data explored, first model trained by hand, first alert investigated.</td></tr>
+<tr><td>3. Fix reliability gaps</td><td>To do</td><td>See the known problems below.</td></tr>
+<tr><td>4. Learn from investigators</td><td>Next</td><td>Decisions are saved, but the model does not use them yet.</td></tr>
+<tr><td>5. Stronger evidence</td><td>Partly done</td><td>Tested on new customers. A new kind of fraud and fairness are left.</td></tr>
+<tr><td>6. Showcase</td><td>Partly done</td><td>The demo is online. Screenshots, a video and Power BI are left.</td></tr></table>
+
+<h2>Known problems</h2>
+<ul>
+<li><b>Unfair flags:</b> honest customers in Bulawayo are flagged 5.3 times more often than average, and in Harare 2.3 times. The new model did not fix this.</li>
+<li><b>Kafka:</b> the live message stream can fail if a message is delivered twice, and it has not been run against a real message server.</li>
+<li><b>New dates:</b> if the nightly record of links between accounts is missing, those clues silently become zero.</li>
+<li><b>Old training command:</b> <code>invoke train</code> and <code>invoke all</code> would replace the current model with the older type. Do not run them until this is fixed.</li>
+</ul>
+
+<h2>Using it</h2>
+<p><b>Online:</b> open the live demo and choose an example. Answers given there are not saved.</p>
+<p><b>On the project laptop</b> (Windows):</p>
+<ol><li>After a restart, run <code>start-database.cmd</code> in the <code>PostgreSQL16</code> folder and keep its window open.</li>
+<li>In the project folder, run:</li></ol>
+<pre>.venv\Scripts\Activate.ps1
+invoke app      # investigator screen
+invoke api      # scoring service, http://127.0.0.1:8000/docs</pre>
+<p>To set it up on another computer, follow the README. To rebuild the model, follow <code>model_lab/README.md</code>.</p>
+
+<h2>Where to find things</h2>
+<table><tr><th style="width:36%">Folder</th><th>What is in it</th></tr>
+<tr><td><code>model_lab/</code></td><td>Exploring the data, and choosing and testing the model</td></tr>
+<tr><td><code>models/latest/</code></td><td>The model in use</td></tr>
+<tr><td><code>src/momo_fraud/</code></td><td>The engine: clues, rules, scoring, API and streaming</td></tr>
+<tr><td><code>dbt/momo_dbt/</code></td><td>Database tables and the revenue checks</td></tr>
+<tr><td><code>demo/</code></td><td>The online demo</td></tr>
+<tr><td><code>dashboards/streamlit/</code></td><td>The investigator screen</td></tr>
+<tr><td><code>docs/</code></td><td>Reports, model card, architecture and learning guide</td></tr></table>
+</body></html>

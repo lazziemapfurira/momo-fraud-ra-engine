@@ -11,6 +11,8 @@ plain-English reasons, and reconciles fees and ledger postings to find revenue l
 
 **Live demo:** https://momo-fraud-engine.streamlit.app/
 
+**Project status (24 December 2026):** [PDF, 3 pages](docs/project_status.pdf)
+
 ## Results (test week 25-31 Oct, alert budget 0.25% = 447 alerts)
 
 | Detector | Precision | Fraud cases caught | Fraud value caught | PR-AUC |
